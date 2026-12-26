@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="实验五 JavaScript 综合应用——工作台提示词生成器">
+  <title>工作台提示词生成器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="style-fresh">
+
+  <!-- 顶部标题 -->
+  <header class="app-header">
+    <h1>工作台提示词生成器</h1>
+    <p>五步向导 · 按岗位生成结构化提示词</p>
+  </header>
+
+  <!-- 步骤条（吸顶显示进度） -->
+  <nav class="step-bar" id="stepBar" aria-label="向导步骤">
+    <ol>
+      <li class="step active" data-step="1"><span class="step-num">1</span><span class="step-name">选择岗位</span></li>
+      <li class="step" data-step="2"><span class="step-num">2</span><span class="step-name">功能模块</span></li>
+      <li class="step" data-step="3"><span class="step-num">3</span><span class="step-name">UI 设计</span></li>
+      <li class="step" data-step="4"><span class="step-num">4</span><span class="step-name">参数与后端</span></li>
+      <li class="step" data-step="5"><span class="step-num">5</span><span class="step-name">生成提示词</span></li>
+    </ol>
+  </nav>
+
+  <main class="app-main">
+
+    <!-- 第 1 步：选择岗位 -->
+    <section id="panel-1" class="panel active">
+      <h2>第一步 · 选择岗位</h2>
+      <p class="tip">请从 <strong>23 个岗位</strong>中选择一个（必选），岗位决定预置的 50 个功能模块。</p>
+      <div id="roleGrid" class="role-grid"></div>
+      <div class="panel-actions">
+        <button type="button" class="btn prev-btn" disabled>上一步</button>
+        <button type="button" class="btn primary next-btn">下一步</button>
+      </div>
+    </section>
+
+    <!-- 第 2 步：功能模块 -->
+    <section id="panel-2" class="panel">
+      <h2>第二步 · 选择功能模块</h2>
+      <p class="tip">支持单选、按分类全选、全部全选与清空、关键词搜索。</p>
+
+      <div class="module-toolbar">
+        <input type="search" id="moduleSearch" class="search-input"
+               placeholder="输入关键词搜索功能模块…" aria-label="搜索功能模块">
+        <span id="selectedCount" class="selected-count">已选 0 / 50</span>
+        <button type="button" id="selectAllBtn" class="btn small">全部全选</button>
+        <button type="button" id="clearAllBtn" class="btn small">清空</button>
+      </div>
+
+      <div id="moduleGroups" class="module-groups"></div>
+
+      <div class="panel-actions">
+        <button type="button" class="btn prev-btn">上一步</button>
+        <button type="button" class="btn primary next-btn">下一步</button>
+      </div>
+    </section>
+
+    <!-- 第 3 步：UI 设计 -->
+    <section id="panel-3" class="panel">
+      <h2>第三步 · UI 设计</h2>
+      <p class="tip">选择整体风格、主题色（含自定义取色）与页面布局，切换后整页样式立即生效。</p>
+
+      <div class="ui-grid">
+        <fieldset class="ui-fieldset">
+          <legend>整体风格（6 种）</legend>
+          <div id="styleGroup" class="option-group"></div>
+        </fieldset>
+
+        <fieldset class="ui-fieldset">
+          <legend>主题色</legend>
+          <div id="colorGroup" class="swatch-row"></div>
+          <label class="custom-color-label">
+            自定义取色
+            <input type="color" id="customColor" value="#2563eb" aria-label="自定义主题色">
+          </label>
+        </fieldset>
+
+        <fieldset class="ui-fieldset">
+          <legend>页面布局（3 种）</legend>
+          <div id="layoutGroup" class="option-group"></div>
+        </fieldset>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" class="btn prev-btn">上一步</button>
+        <button type="button" class="btn primary next-btn">下一步</button>
+      </div>
+    </section>
+
+    <!-- 第 4 步：参数与后端 -->
+    <section id="panel-4" class="panel">
+      <h2>第四步 · 参数与后端</h2>
+      <p class="tip">配置数据存储、登录、示例数据等后端相关参数。</p>
+
+      <div class="param-grid">
+        <label class="param-item">
+          <span class="param-label">数据存储方式</span>
+          <select id="storageSelect" aria-label="数据存储方式"></select>
+        </label>
+
+        <fieldset class="param-item">
+          <legend class="param-label">是否需要登录</legend>
+          <label><input type="radio" name="needLogin" value="需要登录" checked> 需要</label>
+          <label><input type="radio" name="needLogin" value="无需登录"> 不需要</label>
+        </fieldset>
+
+        <label class="param-item">
+          <span class="param-label">示例数据条数</span>
+          <input type="number" id="sampleRows" min="0" max="200" value="10" aria-label="示例数据条数">
+        </label>
+
+        <fieldset class="param-item">
+          <legend class="param-label">是否生成统计图表</legend>
+          <label><input type="radio" name="needCharts" value="需要生成统计图表" checked> 是</label>
+          <label><input type="radio" name="needCharts" value="不需要统计图表"> 否</label>
+        </fieldset>
+
+        <label class="param-item">
+          <span class="param-label">页面数量</span>
+          <input type="number" id="pageCount" min="1" max="50" value="6" aria-label="页面数量">
+        </label>
+
+        <label class="param-item param-full">
+          <span class="param-label">其他补充说明</span>
+          <textarea id="extraNotes" rows="3"
+            placeholder="例如：侧边栏整体折叠，分组子模块折叠…"></textarea>
+        </label>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" class="btn prev-btn">上一步</button>
+        <button type="button" class="btn primary next-btn">生成提示词</button>
+      </div>
+    </section>
+
+    <!-- 第 5 步：生成提示词 -->
+    <section id="panel-5" class="panel">
+      <h2>第五步 · 生成提示词</h2>
+      <p class="tip">根据所选岗位、功能模块、UI 风格与后端参数生成的结构化提示词，支持一键复制与下载。</p>
+
+      <textarea id="promptOutput" class="prompt-output" readonly
+                aria-label="生成的提示词"></textarea>
+
+      <div class="panel-actions">
+        <button type="button" id="copyBtn" class="btn primary">一键复制</button>
+        <button type="button" id="downloadBtn" class="btn primary">下载 .txt 文件</button>
+        <button type="button" class="btn prev-btn">返回修改</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>实验五 · JavaScript 综合应用 —— 工作台提示词生成器</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
